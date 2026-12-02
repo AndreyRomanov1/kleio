@@ -96,7 +96,9 @@ export class LogWebviews implements vscode.WebviewViewProvider, vscode.Disposabl
     });
     panel.iconPath = vscode.Uri.joinPath(this.services.context.extensionUri, 'media', 'history.svg');
     panel.webview.html = renderHtml(panel.webview, this.services.context.extensionUri, 'log');
-    const controller = new LogController(panel.webview, this.services, target);
+    const controller = new LogController(panel.webview, this.services, target, (hash) =>
+      this.revealCommit(hash),
+    );
     this.histories.add(controller);
     panel.onDidDispose(() => {
       controller.dispose();

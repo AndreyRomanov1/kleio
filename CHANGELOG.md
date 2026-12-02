@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- File history: Show in log on a commit's context menu brings the commit up in the Git log.
+
 ## 0.32.0
 
 - **Review guide**: a JSON file in `<git common dir>/kleio/guides/<branch>.json` sorts the files of a diff

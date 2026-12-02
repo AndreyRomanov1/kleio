@@ -77,6 +77,7 @@ export class LogController implements vscode.Disposable {
     private readonly webview: vscode.Webview,
     private readonly services: LogServices,
     private readonly history?: HistoryTarget,
+    private readonly showInLog?: (hash: string) => Promise<void>,
   ) {
     this.repository = history?.repository;
     if (history) services.log.info(`log view #${this.id}: created for ${history.title}`);
@@ -692,6 +693,8 @@ export class LogController implements vscode.Disposable {
         return this.openCommitDiff(hash);
       case 'reviewLocally':
         return this.reviewRange([hash]);
+      case 'showInLog':
+        return this.showInLog?.(hash);
       case 'copySubject': {
         const details = await repository.commitDetails(hash);
         await vscode.env.clipboard.writeText(details.message.split('\n')[0]);

@@ -32,7 +32,8 @@ export type CommitAction =
   | 'fixupIntoParent'
   | 'savePatch'
   | 'showChanges'
-  | 'reviewLocally';
+  | 'reviewLocally'
+  | 'showInLog';
 
 export type RefAction =
   | 'checkout'

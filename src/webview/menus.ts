@@ -46,6 +46,15 @@ export function commitMenu(commit: Commit, store: LogStore): MenuEntry[] {
           icon: 'comment-discussion',
           run: action({ type: 'commitAction', action: 'reviewLocally', hash }),
         },
+    ...(store.history
+      ? [
+          {
+            label: t('Show in log'),
+            icon: 'git-commit',
+            run: action({ type: 'commitAction', action: 'showInLog', hash }),
+          },
+        ]
+      : []),
     'separator',
     { label: t('Copy hash'), run: action({ type: 'commitAction', action: 'copyHash', hash }) },
     { label: t('Copy subject'), run: action({ type: 'commitAction', action: 'copySubject', hash }) },
