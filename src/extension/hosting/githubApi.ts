@@ -64,7 +64,7 @@ const CHECK_FIELDS = `
 
 const CARD_FIELDS = `
   id number title state isDraft url author { login } headRefName baseRefName headRefOid baseRefOid
-  mergeable mergeStateStatus reviewDecision
+  mergeable mergeStateStatus reviewDecision changedFiles additions deletions
   comments(last: 50) { totalCount nodes { author { login } body createdAt } }
   reviewRequests(first: 30) { nodes { requestedReviewer { ... on User { login } ... on Team { name } } } }
   latestReviews(first: 30) { nodes { author { login } state } }

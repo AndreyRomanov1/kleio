@@ -131,6 +131,8 @@ export interface MergeRequestCardView {
   versions?: { headSha: string; baseSha: string; createdAt: string; seen: boolean }[];
   /** Whether the current GitLab user has approved it. */
   approvedByMe?: boolean;
+  /** Size of the diff; `files` may be GitLab's capped count, e.g. `1000+`; lines are left out when unknown. */
+  diffStat?: { files: string; added?: number; removed?: number };
 }
 
 export interface DiscussionsView {

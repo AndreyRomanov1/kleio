@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import * as path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { UNCOMMITTED } from '../src/extension/git/parse';
-import { Repository, WORKTREE } from '../src/extension/git/repository';
+import { parseShortStat, Repository, WORKTREE } from '../src/extension/git/repository';
 import type { LogQuery } from '../src/shared/model';
 
 let work: string;
@@ -560,5 +560,17 @@ describe('Repository', () => {
 
     await repository.stageHunks('f.txt', [`${top.key}@1`, `${deletion.key}@1`], true);
     expect(git(dir, 'show', ':f.txt')).toBe('Y\n1\n2\n4\n5\n');
+  });
+});
+
+describe('parseShortStat', () => {
+  it('reads the counts and takes a left out part for 0', () => {
+    expect(parseShortStat(' 3 files changed, 10 insertions(+), 2 deletions(-)\n')).toEqual({
+      files: 3,
+      added: 10,
+      removed: 2,
+    });
+    expect(parseShortStat(' 1 file changed, 1 deletion(-)\n')).toEqual({ files: 1, added: 0, removed: 1 });
+    expect(parseShortStat('')).toEqual({ files: 0, added: 0, removed: 0 });
   });
 });

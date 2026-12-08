@@ -41,6 +41,9 @@ export interface RawPullRequestCard {
   baseRefOid: string;
   mergeable: 'MERGEABLE' | 'CONFLICTING' | 'UNKNOWN';
   mergeStateStatus: string;
+  changedFiles: number;
+  additions: number;
+  deletions: number;
   reviewDecision: 'APPROVED' | 'CHANGES_REQUESTED' | 'REVIEW_REQUIRED' | null;
   comments: { totalCount: number; nodes: { author: Login; body: string; createdAt: string }[] };
   reviewRequests: { nodes: { requestedReviewer: { login?: string; name?: string } | null }[] };
@@ -187,6 +190,7 @@ export function buildGitHubCard(card: RawPullRequestCard, viewer: string): Merge
     hasConflicts: card.mergeable === 'CONFLICTING',
     mergeStatus: card.mergeStateStatus.toLowerCase(),
     notes: card.comments.totalCount + card.reviewThreads.totalCount,
+    diffStat: { files: String(card.changedFiles), added: card.additions, removed: card.deletions },
     reviewers,
     approvedBy: [],
     approvalsLeft: card.reviewDecision === 'REVIEW_REQUIRED' ? 1 : 0,

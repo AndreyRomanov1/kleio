@@ -15,6 +15,9 @@ const raw: RawPullRequestCard = {
   baseRefOid: 'b',
   mergeable: 'CONFLICTING',
   mergeStateStatus: 'DIRTY',
+  changedFiles: 4,
+  additions: 20,
+  deletions: 3,
   reviewDecision: 'REVIEW_REQUIRED',
   comments: { totalCount: 1, nodes: [{ author: null, body: 'hi', createdAt: '2026-10-01T10:00:00Z' }] },
   reviewRequests: {
@@ -105,6 +108,7 @@ describe('GitHub pull request card', () => {
     expect(card).toMatchObject({
       kind: 'github',
       iid: 7,
+      diffStat: { files: '4', added: 20, removed: 3 },
       state: 'opened',
       author: 'ann',
       sourceBranch: 'feature',

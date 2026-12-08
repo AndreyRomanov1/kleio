@@ -64,6 +64,8 @@ export interface MergeRequestDetails extends MergeRequestSummary {
   userNotesCount: number;
   pipeline?: { id: number; status: PipelineStatus; webUrl: string };
   diffRefs?: DiffRefs;
+  /** Number of changed files; GitLab caps it, as `1000+`. */
+  changesCount?: string;
 }
 
 export interface Approvals {
@@ -232,6 +234,7 @@ export class GitLabApi {
             headSha: raw.diff_refs.head_sha,
           }
         : undefined,
+      changesCount: raw.changes_count ?? undefined,
     };
   }
 
@@ -501,6 +504,7 @@ interface RawMergeRequest {
   detailed_merge_status?: string;
   merge_status?: string;
   user_notes_count?: number;
+  changes_count?: string | null;
   head_pipeline?: { id: number; status: PipelineStatus; web_url: string } | null;
   diff_refs?: { base_sha: string; start_sha: string; head_sha: string } | null;
   sha?: string;

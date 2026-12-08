@@ -141,6 +141,14 @@
             ><i class="codicon codicon-warning"></i>{t('conflicts')}</span
           >{/if}
         <span class="fact"><i class="codicon codicon-comment"></i>{card.notes}</span>
+        {#if card.diffStat}
+          <span class="fact"
+            ><i class="codicon codicon-diff"></i>{t('{0} file(s)', card.diffStat.files)}
+            {#if card.diffStat.added !== undefined}<span class="added">+{card.diffStat.added}</span>{/if}
+            {#if card.diffStat.removed !== undefined}<span class="removed">−{card.diffStat.removed}</span
+              >{/if}</span
+          >
+        {/if}
       </div>
 
       <div class="section">
@@ -468,6 +476,12 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
+  }
+  .fact .added {
+    color: var(--vscode-gitDecoration-addedResourceForeground);
+  }
+  .fact .removed {
+    color: var(--vscode-gitDecoration-deletedResourceForeground);
   }
   .fact.warn {
     color: var(--vscode-editorWarning-foreground);

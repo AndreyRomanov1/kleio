@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 import type { MergeRequestCardView } from '../../shared/protocol';
 import type { Repository } from '../git/repository';
-import { GitLabApiError, type GitLabApi } from './gitlabApi';
+import { GitLabApiError, type GitLabApi, type MergeRequestDetails } from './gitlabApi';
 import { buildCard, buildDiscussions, type ChildJobs } from './mergeRequestCard';
 import { GitHubApiError, type GitHubApi, type MergeMethod } from './githubApi';
 import { buildGitHubCard } from './githubCard';
@@ -40,7 +40,7 @@ export class MergeRequestCards implements vscode.TextDocumentContentProvider, vs
     const api = await this.hosting.gitlab(repository);
     if (!api) return { needsAuth: true };
     try {
-      return { card: await this.load(api, number) };
+      return { card: await this.load(api, repository, number) };
     } catch (error) {
       if (error instanceof GitLabApiError && error.unauthorized) return { needsAuth: true };
       return { error: error instanceof Error ? error.message : String(error) };
@@ -253,18 +253,19 @@ export class MergeRequestCards implements vscode.TextDocumentContentProvider, vs
     return this.logs.get(uri.toString()) ?? '';
   }
 
-  private async load(api: GitLabApi, number: number): Promise<MergeRequestCardView> {
+  private async load(api: GitLabApi, repository: Repository, number: number): Promise<MergeRequestCardView> {
     const [details, approvals, discussions, drafts] = await Promise.all([
       api.mergeRequest(number),
       api.approvals(number),
       api.discussions(number).catch(() => []),
       api.draftNotes(number).catch(() => []),
     ]);
-    const me = await this.currentUser(api);
+    const [me, diffStat] = await Promise.all([this.currentUser(api), this.diffStat(repository, details)]);
     const withDiscussions = (card: MergeRequestCardView): MergeRequestCardView => ({
       ...card,
       discussions: buildDiscussions(discussions, drafts, details.diffRefs?.headSha),
       approvedByMe: !!me && approvals.approvedBy.some((p) => p.username === me),
+      diffStat,
     });
     if (!details.pipeline) return withDiscussions(buildCard(details, approvals, []));
     const [jobs, bridges] = await Promise.all([
@@ -284,6 +285,20 @@ export class MergeRequestCards implements vscode.TextDocumentContentProvider, vs
         }),
     );
     return withDiscussions(buildCard(details, approvals, jobs, bridges, children));
+  }
+
+  /**
+   * The size of the merge request from its commits when they are fetched; GitLab gives only the number of
+   * files otherwise.
+   */
+  private async diffStat(
+    repository: Repository,
+    details: MergeRequestDetails,
+  ): Promise<MergeRequestCardView['diffStat']> {
+    const refs = details.diffRefs;
+    const local = refs && (await repository.diffStat(refs.baseSha, refs.headSha).catch(() => undefined));
+    if (local) return { files: String(local.files), added: local.added, removed: local.removed };
+    return details.changesCount ? { files: details.changesCount } : undefined;
   }
 
   /** Username of the GitLab user Kleio acts as, once per host. */

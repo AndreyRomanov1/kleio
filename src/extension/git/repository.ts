@@ -211,6 +211,11 @@ export class Repository {
     return parseNameStatus(await this.git.run(args));
   }
 
+  /** Files changed and lines added and removed between two commits. */
+  async diffStat(left: string, right: string): Promise<DiffStat> {
+    return parseShortStat(await this.git.run(['diff', '--shortstat', '-M', left, right, '--']));
+  }
+
   async hunks(left: string | undefined, right: string, change: FileChange): Promise<Hunk[]> {
     const base = left ?? (await this.getEmptyTree());
     const paths = change.oldPath ? [change.oldPath, change.path] : [change.path];
@@ -913,4 +918,20 @@ export function localChangesInTheWay(error: unknown): boolean {
   return /local changes to the following files would be overwritten|cannot pull with rebase: (You have unstaged changes|Your index contains uncommitted changes)/.test(
     message,
   );
+}
+
+export interface DiffStat {
+  files: number;
+  added: number;
+  removed: number;
+}
+
+/** Reads `git diff --shortstat`: ` 3 files changed, 10 insertions(+), 2 deletions(-)`, parts left out when 0. */
+export function parseShortStat(output: string): DiffStat {
+  const count = (pattern: RegExp) => Number(pattern.exec(output)?.[1] ?? 0);
+  return {
+    files: count(/(\d+) files? changed/),
+    added: count(/(\d+) insertions?\(\+\)/),
+    removed: count(/(\d+) deletions?\(-\)/),
+  };
 }

@@ -3,6 +3,9 @@
 ## Unreleased
 
 - File history: Show in log on a commit's context menu brings the commit up in the Git log.
+- Merge request cards show the size of the diff: files changed and lines added and removed. For GitLab the
+  lines are counted by the local git once the commits are fetched; otherwise the card shows GitLab's number
+  of files only.
 
 ## 0.32.0
 
