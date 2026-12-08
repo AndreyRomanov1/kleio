@@ -15,6 +15,10 @@
 
   let { hash, decorations, store }: Props = $props();
 
+  /** A branch badge selects the commits of the branch, as the branch list does. */
+  const branchOf = (badge: Badge): Ref | undefined =>
+    badge.ref && badge.ref.kind !== 'tag' ? badge.ref : undefined;
+
   interface Badge {
     ref?: Ref;
     label: string;
@@ -95,8 +99,23 @@
   <span
     class="badge {badge.kind}"
     class:current={badge.current}
+    class:branch={branchOf(badge)}
     title={badge.title}
-    role="note"
+    role={branchOf(badge) ? 'button' : 'note'}
+    onkeydown={(e) => {
+      const ref = branchOf(badge);
+      if (ref && e.key === 'Enter') store.showBranch(ref);
+    }}
+    onmousedown={(e) => {
+      if (branchOf(badge)) e.stopPropagation();
+    }}
+    ondblclick={(e) => {
+      if (branchOf(badge)) e.stopPropagation();
+    }}
+    onclick={() => {
+      const ref = branchOf(badge);
+      if (ref) store.showBranch(ref);
+    }}
     oncontextmenu={(e) => {
       if (badge.ref) menu.show(e, refMenu(badge.ref, store));
     }}
@@ -124,6 +143,9 @@
 {/each}
 
 <style>
+  .badge.branch {
+    cursor: pointer;
+  }
   .mr.draft {
     background: color-mix(in srgb, var(--vscode-foreground) 12%, transparent);
     border-color: color-mix(in srgb, var(--vscode-foreground) 35%, transparent);
